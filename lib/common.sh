@@ -32,7 +32,8 @@ require_openssl() {
 }
 
 has_keytool() {
-  command -v keytool >/dev/null 2>&1
+  command -v keytool >/dev/null 2>&1 || return 1
+  keytool -help >/dev/null 2>&1
 }
 
 sanitize_domain() {
