@@ -39,4 +39,4 @@ tests/fixtures-tmp-*/
 .DS_Store
 .superpowers
 docs/*
-docs
+docs/*.md
