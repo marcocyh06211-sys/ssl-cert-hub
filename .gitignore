@@ -1,0 +1,10 @@
+output/*
+!output/.gitkeep
+logs/*
+!logs/.gitkeep
+import/*
+!import/.gitkeep
+*.key
+*.p12
+*.jks
+.DS_Store
