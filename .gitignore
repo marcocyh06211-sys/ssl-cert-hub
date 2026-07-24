@@ -1,10 +1,42 @@
+# Runtime drop zones / outputs (keep directory placeholders)
 output/*
 !output/.gitkeep
 logs/*
 !logs/.gitkeep
 import/*
 !import/.gitkeep
+
+# Private key material and keystores
 *.key
 *.p12
 *.jks
+id_rsa
+id_ecdsa
+id_ed25519
+
+# Cert / CSR leftovers outside import/output
+*.pem
+*.crt
+*.cer
+*.der
+*.csr
+
+# Passphrase / secret files
+*.pass
+*passphrase*
+.env
+.env.*
+*.local
+credentials.json
+secrets.*
+config/cert-hub.local.conf
+
+# Test scratch dirs
+tests/fixtures-tmp/
+tests/fixtures-tmp-*/
+
+# Local / OS / tooling
 .DS_Store
+.superpowers
+docs/*
+docs

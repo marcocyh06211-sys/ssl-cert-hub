@@ -20,10 +20,17 @@ show_menu() {
     printf '\n'
     printf '%s\n' "=== Public SSL Cert Hub ==="
     printf '%s\n' "1) Generate CSR"
+    printf '%s\n' "   Create a private key + CSR for your domain (optional SANs / key encryption)."
+    printf '%s\n' "   Writes .key, .csr, .csr.pem, request.txt under output/."
     printf '%s\n' "2) Import & convert"
+    printf '%s\n' "   Convert a provider cert into PEM, DER, fullchain; optional P12/JKS with key."
+    printf '%s\n' "   Reads from import/ (or a path you enter); writes summary.txt."
     printf '%s\n' "3) Purge old logs"
+    printf '%s\n' "   Delete older run logs; keep only the newest LOG_RETENTION_COUNT files."
     printf '%s\n' "4) Show help / manual"
+    printf '%s\n' "   Print usage, actions, dependencies, paths, and security notes."
     printf '%s\n' "5) Exit"
+    printf '%s\n' "   Quit the menu."
     local choice
     read -r -p "Select [1-5]: " choice
     case "$choice" in
@@ -52,11 +59,25 @@ show_menu() {
 main() {
   local cmd="${1:-}"
   case "$cmd" in
-    "") show_menu ;;
-    help|-h|--help) show_help ;;
-    csr) generate_csr ;;
-    import) import_convert ;;
+    help|-h|--help)
+      check_prerequisites 1
+      show_help
+      ;;
+    "")
+      check_prerequisites
+      show_menu
+      ;;
+    csr)
+      check_prerequisites
+      generate_csr
+      ;;
+    import)
+      check_prerequisites
+      import_convert
+      ;;
     purge-logs)
+      check_prerequisites
+      local n
       n="$(purge_old_logs)"
       echo "Purged $n old log file(s)."
       ;;

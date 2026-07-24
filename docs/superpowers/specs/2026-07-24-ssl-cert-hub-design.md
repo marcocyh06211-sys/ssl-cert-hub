@@ -6,7 +6,7 @@
 
 ## Goal
 
-A shell-based toolkit to generate CSRs and convert certificates from a provider into multiple formats, with an interactive menu (and matching subcommands), process logging, and 30-day log retention.
+A shell-based toolkit to generate CSRs and convert certificates from a provider into multiple formats, with an interactive menu (and matching subcommands), process logging, and retention of the last 3 log executions.
 
 ## Requirements mapping
 
@@ -17,7 +17,7 @@ A shell-based toolkit to generate CSRs and convert certificates from a provider 
 | 3 | Generate CSR → `output/` as `domain` + `yyyymmddHHmm` | CSR action writes under `output/<domain>_yyyymmddHHmm/` |
 | 4 | Import provider cert → several formats | Import from `import/`; emit PEM, DER, PKCS#12, JKS (optional), full chain PEM |
 | 5 | Log each process and result | Per-action log files under `logs/` |
-| 6 | Retention for log | Purge logs older than 30 days |
+| 6 | Retention for log | Keep only the newest 3 log executions |
 
 ## Architecture & layout
 
@@ -30,7 +30,7 @@ public-ssl-cert-hub/
 │   ├── common.sh            # paths, deps check, prompts
 │   ├── csr.sh               # generate key + CSR
 │   ├── import.sh            # import provider cert → PEM/DER/P12/JKS/chain
-│   ├── log.sh               # write process logs + 30-day retention
+│   ├── log.sh               # write process logs + keep last N executions
 │   └── help.sh              # usage / manual text
 ├── import/                  # drop zone for provider certs
 ├── output/                  # generated CSRs/keys/converted certs
@@ -61,7 +61,7 @@ public-ssl-cert-hub/
 
 1. Generate CSR  
 2. Import & convert  
-3. Purge old logs (30-day retention)  
+3. Purge old logs (keep last 3 executions)  
 4. Show help / manual  
 5. Exit  
 
@@ -111,13 +111,13 @@ public-ssl-cert-hub/
 - One file per action: `logs/<action>_<domain-or-name>_yyyymmddHHmmss.log`  
 - Records: timestamp, action, inputs (paths/names only), result (ok/fail), output dir, errors  
 - **Never** writes private keys or passwords  
-- After each run and via menu/`purge-logs`: delete log files older than **30 days**
+- After each run and via menu/`purge-logs`: keep only the newest **3** log files (`LOG_RETENTION_COUNT`); delete older ones
 
 ### `config/cert-hub.conf`
 
 - Default key type and size (or curve)  
 - Paths: `import/`, `output/`, `logs/`  
-- `LOG_RETENTION_DAYS=30`
+- `LOG_RETENTION_COUNT=3`
 
 ### `lib/help.sh`
 
@@ -134,7 +134,7 @@ Import:
   └─ missing keytool → skip JKS, warn, continue
 
 Retention:
-  logs/*.log older than 30 days → delete
+  keep newest LOG_RETENTION_COUNT (default 3) logs; delete the rest
 ```
 
 ## Error handling
@@ -163,5 +163,5 @@ Retention:
 
 - User can generate a CSR into a timestamped output folder via menu or subcommand
 - User can drop provider certs into `import/` and convert to PEM, DER, PKCS#12, full chain PEM, and JKS when `keytool` is available
-- Every action produces a log; logs older than 30 days are purged
+- Every action produces a log; only the newest 3 log executions are retained
 - Help/manual documents all actions
