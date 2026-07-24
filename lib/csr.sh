@@ -112,11 +112,12 @@ generate_csr() {
   cert_hub_init_dirs
 
   local domain key_type size_or_curve sans_csv=""
-  domain="$(prompt_with_default "Domain (CN)" "")"
-  if [[ -z "$domain" ]]; then
+  while true; do
+    domain="$(prompt_with_default "Domain (CN)" "")"
+    [[ -n "$domain" ]] && break
     echo "ERROR: domain is required" >&2
-    return 1
-  fi
+    [[ -z "${CERT_HUB_MENU_MODE:-}" ]] && return 1
+  done
 
   key_type="$(prompt_with_default "Key type (RSA/ECDSA)" "$DEFAULT_KEY_TYPE")"
   if [[ "$key_type" == "ECDSA" || "$key_type" == "EC" ]]; then
@@ -137,6 +138,8 @@ generate_csr() {
   fi
 
   local out
-  out="$(generate_csr_noninteractive "$domain" "$key_type" "$size_or_curve" "$sans_csv")"
+  if ! out="$(generate_csr_noninteractive "$domain" "$key_type" "$size_or_curve" "$sans_csv")"; then
+    return 1
+  fi
   echo "CSR written to: $out"
 }

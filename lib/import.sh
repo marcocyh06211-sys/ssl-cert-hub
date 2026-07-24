@@ -97,8 +97,17 @@ import_convert_noninteractive() {
 
   cat "${out_dir}/cert.pem" > "${out_dir}/fullchain.pem"
   if [[ -n "$chain_path" && -f "$chain_path" ]]; then
+    local tmp_chain
+    tmp_chain="$(mktemp)"
+    if ! _cert_to_pem "$chain_path" "$tmp_chain"; then
+      rm -f "$tmp_pem" "$tmp_chain"
+      echo "ERROR: cannot parse chain certificate" >&2
+      log_finish "fail" "chain pem conversion"
+      return 1
+    fi
     printf '\n' >> "${out_dir}/fullchain.pem"
-    cat "$chain_path" >> "${out_dir}/fullchain.pem"
+    cat "$tmp_chain" >> "${out_dir}/fullchain.pem"
+    rm -f "$tmp_chain"
   fi
   printf 'fullchain=ok\n' >> "$summary"
 
@@ -216,6 +225,8 @@ import_convert() {
   fi
 
   local out
-  out="$(import_convert_noninteractive "$cert_path" "$key_path" "$chain_path" "$domain_label" "$p12_pass")"
+  if ! out="$(import_convert_noninteractive "$cert_path" "$key_path" "$chain_path" "$domain_label" "$p12_pass")"; then
+    return 1
+  fi
   echo "Converted files written to: $out"
 }

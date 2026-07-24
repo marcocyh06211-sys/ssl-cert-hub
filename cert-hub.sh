@@ -27,8 +27,16 @@ show_menu() {
     local choice
     read -r -p "Select [1-5]: " choice
     case "$choice" in
-      1) generate_csr ;;
-      2) import_convert ;;
+      1)
+        if ! CERT_HUB_MENU_MODE=1 generate_csr; then
+          echo "Action failed." >&2
+        fi
+        ;;
+      2)
+        if ! import_convert; then
+          echo "Action failed." >&2
+        fi
+        ;;
       3)
         local n
         n="$(purge_old_logs)"
